@@ -1,0 +1,15 @@
+.three-d-viewer {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.three-d-viewer__viewport {
+    flex: 1;
+    min-width: 0px;
+}
+
+.three-d-viewer__inspector {
+    box-sizing: border-box;
+    min-width: 300px;
+}
