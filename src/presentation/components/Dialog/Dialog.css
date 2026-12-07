@@ -1,0 +1,37 @@
+.dialog {
+    border: none;
+    border-radius: 12px;
+    min-width: 300px;
+    padding: 24px 48px;
+}
+
+.dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dialog__header {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+}
+
+.dialog__title {
+    margin: 0;
+}
+
+.dialog::backdrop {
+    background-color: color-mix(in hsl, black 70%, transparent);
+}
+
+.dialog__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.dialog__actions {
+    display: flex;
+    gap: 12px;
+}
