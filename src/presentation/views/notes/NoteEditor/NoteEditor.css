@@ -1,0 +1,13 @@
+.note-editor {
+    align-items: flex-start;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 24px;
+}
+
+.note-editor._empty {
+    align-items: center;
+    justify-content: center;
+}
