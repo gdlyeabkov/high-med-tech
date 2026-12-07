@@ -1,0 +1,25 @@
+.button {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.button._danger {
+    background-color: red;
+    color: white;
+}
+
+.button._filled {
+    padding: 12px 16px;
+}
+
+.button._icon {
+    background-color: transparent;
+    padding: 0;
+}
+
+.button._secondary {
+    background-color: transparent;
+    color: red;
+}
