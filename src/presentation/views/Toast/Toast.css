@@ -1,0 +1,30 @@
+.toast {
+    animation-name: fade;
+    animation-duration: 4s;
+    background-color: red;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font: 20px / 1 bold;
+    padding: 16px;
+    position: fixed;
+    inset: auto 24px 24px auto;
+}
+
+@keyframes fade {
+    0% {
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
