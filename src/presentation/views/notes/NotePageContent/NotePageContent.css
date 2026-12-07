@@ -1,0 +1,21 @@
+.note-page-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.note-page-content__note-list._expanded {
+    flex: 1;
+}
+
+@media (width < 768px) {
+    .note-page-content__note-list._minimized {
+        display: none;
+    }
+}
+
+@media (width >= 768px) {
+    .note-page-content__note-list {
+        min-width: 300px;
+    }
+}
