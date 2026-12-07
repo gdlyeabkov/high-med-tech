@@ -6,9 +6,9 @@
     border-radius: 8px;
     color: white;
     font: 20px / 1 bold;
+    inset: auto 24px 24px auto;
     padding: 16px;
     position: fixed;
-    inset: auto 24px 24px auto;
 }
 
 @keyframes fade {
