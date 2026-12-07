@@ -1,0 +1,12 @@
+.toolbar {
+    align-items: center;
+    box-shadow: 0px 1px var(--gray);
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+}
+
+.toolbar__title {
+    font-size: 18px;
+    margin: 0;
+}
