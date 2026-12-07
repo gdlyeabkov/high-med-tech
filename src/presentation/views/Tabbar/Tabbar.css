@@ -1,0 +1,26 @@
+.tabbar {
+    background-color: white;
+    border-radius: 48px;
+    display: flex;
+    outline: 1px solid var(--gray);
+}
+
+.tabbar__item {
+    cursor: pointer;
+    display: inline-block;
+    padding: 24px;
+    position: relative;
+}
+
+.tabbar__item._selected::before {
+    background-color: var(--gray);
+    border-radius: 50%;
+    content: "";
+    inset: 8px;
+    position: absolute;
+}
+
+.tabbar__item-image {
+    position: relative;
+    z-index: 1;
+}
