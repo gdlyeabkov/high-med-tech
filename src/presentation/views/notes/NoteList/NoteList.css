@@ -1,0 +1,63 @@
+.note-list {
+    border-right: 1px solid var(--gray);
+    margin: 0;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.note-list._empty {
+    margin: auto;
+    text-align: center;
+    padding: 24px;
+}
+
+.note-list__item {
+    align-items: center;
+    appearance: none;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 20px 24px;
+    position: relative;
+    text-decoration: none;
+}
+
+
+.note-list__item._active {
+    background-color: var(--gray);
+}
+
+.note-list__item-link {
+    overflow: hidden;
+    text-decoration: none;
+    text-overflow: ellipsis;
+
+    &::after {
+        content: "";
+        inset: 0;
+        position: absolute;
+    }
+
+    &::before {
+        background-color: transparent;
+        content: "";
+        inset: 0;
+        position: absolute;
+        transition: background-color 0.25s;
+        z-index: -1;
+    }
+
+    &:hover::before {
+        background-color: var(--gray);
+    }
+}
+
+.note-list__item-delete {
+    background-color: transparent;
+    border: none;
+    z-index: 5;
+}
+
+.note-list__item:not(:last-child) {
+    border-bottom: 1px solid var(--gray);
+}
