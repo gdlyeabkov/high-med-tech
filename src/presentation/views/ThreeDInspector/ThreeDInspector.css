@@ -1,0 +1,11 @@
+.three-d-inspector {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+}
+
+.three-d-inspector__color-picker {
+    --size: 24px;
+}
