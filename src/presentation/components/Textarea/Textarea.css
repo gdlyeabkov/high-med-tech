@@ -1,0 +1,6 @@
+.textarea {
+    border: 1px solid var(--gray);
+    border-radius: 12px;
+    padding: 16px;
+    resize: none;
+}
