@@ -1,9 +1,5 @@
-export type SerializedNote = {
-    id: string
-    title: string
-    body: string
-    updated_at: number
-} 
+import { SerializedNote } from '~/domain/SerializedNote'
+import { v4 } from 'uuid'
 
 export class Note {
     id: string
@@ -20,5 +16,9 @@ export class Note {
 
     static deserializeFromJSON(json: SerializedNote) {
         return new Note(json.id, json.title, json.body, json.updated_at)
+    }
+
+    static generateId() : string {
+        return v4()
     }
 }

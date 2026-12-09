@@ -5,7 +5,8 @@ import Input from '~/presentation/components/Input'
 import Textarea from '~/presentation/components/Textarea'
 import { notificationAtom } from '~/store/app'
 import { bodyAtom, titleAtom, updateNoteAtom } from '~/store/note'
-import { updateNotesAtom } from '~/store/notes'
+import { addOperationOwnerAtom, checkLastOperationOwnerAtom } from '~/store/note-operations'
+import { getNotesAtom } from '~/store/notes'
 import { useAtom, useSetAtom } from 'jotai'
 import debounce from 'lodash.debounce'
 import { useCallback, useEffect, useRef } from 'react'
@@ -16,15 +17,17 @@ const NoteEditor: React.FC<{ selectedNote: Note | null }> =
     const [title, setTitle] = useAtom(titleAtom)
     const [body, setBody] = useAtom(bodyAtom)
 
+    const checkLastOperationOwner = useSetAtom(checkLastOperationOwnerAtom)
+    const getNotes = useSetAtom(getNotesAtom)
     const setNotification = useSetAtom(notificationAtom)
     const updateNote = useSetAtom(updateNoteAtom)
-    const updateNotes = useSetAtom(updateNotesAtom)
+    const addOperationOwner = useSetAtom(addOperationOwnerAtom)
     
     useEffect(() => () => scheduleEditting.cancel(), [selectedNote])
     useEffect(() => {
       if (!selectedNote) return
 
-      const handleBeforeUnload = () => updateNote(setNotification, handleUpdateNotes, selectedNote)
+      const handleBeforeUnload = () => onUpdateNote(selectedNote)
       const task = listen(TauriEvent.WINDOW_CLOSE_REQUESTED, handleBeforeUnload)
 
       return () => {
@@ -35,11 +38,17 @@ const NoteEditor: React.FC<{ selectedNote: Note | null }> =
     const formRef = useRef<HTMLFormElement>(null)
 
     const scheduleEditting = useCallback(
-      debounce((selectedNote: Note) => handleSubmit(selectedNote), 5000),
+      debounce((selectedNote: Note) => handleSubmit(selectedNote), 1000),
       []
     )
 
-    const handleUpdateNotes = () => updateNotes(setNotification)
+    const onUpdateNote = (selectedNote: Note) =>
+      updateNote(setNotification, addOperationOwner, handleUpdateNotes, selectedNote)
+    const handleUpdateNotes = (operationOwner: string) =>
+      getNotes(
+        setNotification,
+        () => checkLastOperationOwner(operationOwner)
+      )
     const handleTitleChange =
       (event: React.ChangeEvent<HTMLInputElement>, selectedNote: Note) => {
         const value = event.target.value
@@ -53,8 +62,7 @@ const NoteEditor: React.FC<{ selectedNote: Note | null }> =
         scheduleEditting(selectedNote)
       }
     const handleSubmit = (selectedNote: Note) => {
-      if (formRef.current?.reportValidity())
-        updateNote(setNotification, handleUpdateNotes, selectedNote!)
+      if (formRef.current?.reportValidity()) onUpdateNote(selectedNote)
     }
 
     if (!selectedNote) return <></>

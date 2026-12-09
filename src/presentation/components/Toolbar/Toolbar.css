@@ -3,6 +3,7 @@
     box-shadow: 0px 1px var(--gray);
     display: flex;
     gap: 16px;
+    min-height: 60px;
     padding: 16px;
 }
 

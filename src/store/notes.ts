@@ -1,6 +1,6 @@
 import { ErrorHandler } from '~/domain/ErrorHandler'
-import { Note, SerializedNote } from '~/domain/Note'
-import { NativeBridge } from '~/services/native-bridge'
+import { Note } from '~/domain/Note'
+import { NativeBridge } from '~/services/NativeBridge'
 import { isString } from '~/utils'
 import { atom } from 'jotai'
 
@@ -9,63 +9,82 @@ const bridge = new NativeBridge()
 
 // state
 const notesAtom = atom<Note[]>([])
-const deletedNoteAtom = atom<string | null>(null)
+const deletedNoteAtom = atom<Note | null>(null)
+
+// types
+type BeforeHandler = () => string
+type CompleteHandler = (onError: ErrorHandler, operationOwner: string) => void
 
 // actions
-const createMenuAtom = atom(
-    null,
-    async (_get, _set, onCreateNote: () => void) => bridge.createMenu([
-        {
-            id: 'NEW_NOTE',
-            text: 'Новая заметка',
-            action: onCreateNote,
-        }
-    ])
-)
 const createNoteAtom = atom(
     null,
-    async (_, set, onError: ErrorHandler, title: string, body: string) => {
+    async (
+        get,
+        set,
+        onError: ErrorHandler,
+        onBeforeCreate: BeforeHandler,
+        onComplete: CompleteHandler,
+        title: string,
+        body: string
+    ) => {
+        const id: string = Note.generateId()
+        const operationOwner = onBeforeCreate()
+        set(notesAtom, get(notesAtom).concat(new Note(id, title, body, Date.now())))
         try {
-            await bridge.createNote(title, body)
-            const serializedNotes = await bridge.getNotes()
-            set(notesAtom, JSON.parse(serializedNotes))
+            await bridge.createNote(id, title, body)
         } catch (error) {
             if (isString(error)) onError(error)
+            set(notesAtom, get(notesAtom).filter((note: Note) => note.id !== id))
+        } finally {
+            onComplete(onError, operationOwner)
         }
     }
 )
 const deleteNoteAtom = atom(
     null,
-    async (_, set, onError: ErrorHandler, onDeleted: (id: string) => void, deletedNoteId: string) => {
+    async (
+        get,
+        set,
+        onError: ErrorHandler,
+        onBeforeDelete: BeforeHandler,
+        onDeleted: (id: string) => void,
+        onComplete: CompleteHandler,
+        deletedNote: Note
+    ) => {
+        const deletedNoteId = deletedNote.id
+        const operationOwner = onBeforeDelete()
+        const notes = get(notesAtom)
+        const index = notes.findIndex((note: Note) => note.id === deletedNoteId)
+        set(notesAtom, notes.filter((note: Note) => note.id !== deletedNoteId))
         try {
             await bridge.deleteNote(deletedNoteId)
-            set(getNotesAtom, onError)
             onDeleted(deletedNoteId)
             set(deletedNoteAtom, null)
         } catch (error) {
             if (isString(error)) onError(error)
+            set(notesAtom, get(notesAtom).splice(index, 0, deletedNote))
+        } finally {
+            onComplete(onError, operationOwner)
         }
     }
 )
 const getNotesAtom = atom(
     null,
-    async (_, set, onError: ErrorHandler) => {
+    async (
+        _,
+        set,
+        onError: ErrorHandler,
+        onBeforeUpdate: () => boolean = () => true
+    ) => {
         try {
             const serializedNotes = await bridge.getNotes()
-            const notes = JSON.parse(serializedNotes)
-            set(
-                notesAtom,
-                notes.map((json: SerializedNote) => Note.deserializeFromJSON(json))
-            )
+            const allowedToUpdate = onBeforeUpdate()
+            if (!allowedToUpdate) return
+            const notes = serializedNotes
+            set(notesAtom, notes.map(Note.deserializeFromJSON))
         } catch (error) {
             if (isString(error)) onError(error)
         }
-    }
-)
-const updateNotesAtom = atom(
-    null,
-    async (_, set, onError: ErrorHandler) => {
-        set(getNotesAtom, onError)
     }
 )
 
@@ -73,8 +92,6 @@ export {
     notesAtom,
     deletedNoteAtom,
     createNoteAtom,
-    createMenuAtom,
     deleteNoteAtom,
     getNotesAtom,
-    updateNotesAtom,
 }

@@ -2,20 +2,44 @@ import './NoteList.css'
 import { Note } from '~/domain/Note'
 import Button from '~/presentation/components/Button'
 import { notificationAtom } from '~/store/app'
-import { selectedNoteAtom, selectNoteAtom } from '~/store/note'
-import { deletedNoteAtom, notesAtom, updateNotesAtom } from '~/store/notes'
+import { bodyAtom, selectedNoteAtom, selectNoteAtom, titleAtom } from '~/store/note'
+import { addOperationOwnerAtom, checkLastOperationOwnerAtom } from '~/store/note-operations'
+import { deletedNoteAtom, notesAtom, getNotesAtom } from '~/store/notes'
 import clsx from 'clsx'
 import { useAtomValue, useSetAtom } from 'jotai'
 
 const NoteList: React.FC<{ className?: string }> = ({ className }) => {
   const selectedNote = useAtomValue(selectedNoteAtom)
   const notes = useAtomValue(notesAtom)
+  const title = useAtomValue(titleAtom)
+  const body = useAtomValue(bodyAtom)
+  const addOperationOwner = useSetAtom(addOperationOwnerAtom)
   const handleDeleteNote = useSetAtom(deletedNoteAtom)
-  const handleNoteSelect = useSetAtom(selectNoteAtom)
+  const selectNote = useSetAtom(selectNoteAtom)
   const setNotification = useSetAtom(notificationAtom)
-  const updateNotes = useSetAtom(updateNotesAtom)
-
-  const handleUpdateNotes = () => updateNotes(setNotification)
+  const getNotes = useSetAtom(getNotesAtom)
+  const checkLastOperationOwner = useSetAtom(checkLastOperationOwnerAtom)
+  const setNotes = useSetAtom(notesAtom)
+  
+  const handleUpdateNotes = (operationOwner: string) =>
+    getNotes(setNotification, () => checkLastOperationOwner(operationOwner))
+  const handleNoteSelect = (note: Note) =>
+    selectNote(
+      setNotification,
+      () => {
+        if (selectedNote)
+          setNotes(notes => {
+            const updatedNotes = [...notes]
+            const index = updatedNotes.findIndex(note => note.id === selectedNote.id)
+            const updatedNote = new Note(selectedNote.id, title, body, Date.now())
+            updatedNotes.splice(index, 1, updatedNote)
+            return updatedNotes
+          })
+        return addOperationOwner()
+      },
+      handleUpdateNotes,
+      note
+    )
 
   if (!notes.length) return (
     <span className={clsx('note-list _empty', className)}>
@@ -35,11 +59,11 @@ const NoteList: React.FC<{ className?: string }> = ({ className }) => {
               <a
                 className="note-list__item-link"
                 href="#"
-                onClick={() => handleNoteSelect(setNotification, handleUpdateNotes, note)}>{note.title}</a>
+                onClick={() => handleNoteSelect(note)}>{note.title}</a>
               <Button
                 icon
                 className="note-list__item-delete"
-                onClick={() => handleDeleteNote(id)}>
+                onClick={() => handleDeleteNote(note)}>
                 <img
                   width="16px"
                   height="16px"
